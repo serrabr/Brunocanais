@@ -1,7 +1,7 @@
 name: Build series catalog
 on:
   push:
-    branches: [series-catalog-test]
+    branches: [main]
     paths:
       - "series1.m3u"
       - "series2.m3u"
@@ -14,16 +14,16 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: series-catalog-test
+  group: series-catalog-main
   cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout test branch
+      - name: Checkout production branch
         uses: actions/checkout@v4
         with:
-          ref: series-catalog-test
+          ref: main
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
