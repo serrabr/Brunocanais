@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a lightweight series index and one JSON file per series from M3U files."""
 import json
+import html
 import re
 import shutil
 import unicodedata
@@ -48,7 +49,7 @@ def parse_m3u(path, grouped):
         comma = ext.find(",")
         display = ext[comma + 1:].strip() if comma >= 0 else ""
         attrs = dict(ATTR_RE.findall(ext))
-        raw_name = (attrs.get("tvg-name") or display).strip()
+        raw_name = html.unescape((attrs.get("tvg-name") or display).strip())
         if not raw_name:
             continue
         match = SE_RE.search(raw_name) or SE_RE.search(display)
