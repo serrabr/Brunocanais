@@ -1,0 +1,43 @@
+name: Build series catalog
+on:
+  push:
+    branches: [main]
+    paths:
+      - "series1.m3u"
+      - "series2.m3u"
+      - "series3.m3u"
+      - "series4.m3u"
+      - "series5.m3u"
+      - "scripts/build_series_catalog.py"
+      - ".github/workflows/build-series-catalog.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: series-catalog-main
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build compact catalog
+        run: python scripts/build_series_catalog.py
+      - name: Commit generated catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/
+          if git diff --cached --quiet; then
+            echo "Catalog unchanged"
+          else
+            git commit -m "Build lightweight series catalog"
+            git push
+          fi
